@@ -1,0 +1,109 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "final_pipeline": "LoRA, Prompt B + self-fix",
+  "seed": 42,
+  "dev": {
+    "base, Prompt A": {
+      "strict %": 45.6,
+      "any column order %": 47.7,
+      "invalid SQL %": 35.1,
+      "self-fix used %": 0.0,
+      "easy %": 67.3,
+      "medium %": 43.5,
+      "hard %": 19.9,
+      "extra %": 19.0
+    },
+    "base, Prompt B": {
+      "strict %": 51.2,
+      "any column order %": 54.1,
+      "invalid SQL %": 27.7,
+      "self-fix used %": 0.0,
+      "easy %": 75.7,
+      "medium %": 47.0,
+      "hard %": 25.4,
+      "extra %": 24.1
+    },
+    "base, Prompt B + self-fix": {
+      "strict %": 51.8,
+      "any column order %": 54.7,
+      "invalid SQL %": 25.9,
+      "self-fix used %": 1.7,
+      "easy %": 76.0,
+      "medium %": 48.1,
+      "hard %": 26.0,
+      "extra %": 24.1
+    },
+    "LoRA, Prompt B": {
+      "strict %": 58.0,
+      "any column order %": 60.9,
+      "invalid SQL %": 20.4,
+      "self-fix used %": 0.0,
+      "easy %": 76.0,
+      "medium %": 55.4,
+      "hard %": 40.9,
+      "extra %": 29.3
+    },
+    "LoRA, Prompt B + self-fix": {
+      "strict %": 58.5,
+      "any column order %": 61.5,
+      "invalid SQL %": 18.3,
+      "self-fix used %": 2.1,
+      "easy %": 76.0,
+      "medium %": 56.3,
+      "hard %": 41.4,
+      "extra %": 29.3
+    },
+    "LoRA, Prompt A": {
+      "strict %": 56.3,
+      "any column order %": 59.2,
+      "invalid SQL %": 20.5,
+      "self-fix used %": 0.0,
+      "easy %": 75.1,
+      "medium %": 53.9,
+      "hard %": 38.7,
+      "extra %": 22.4
+    },
+    "LoRA, Prompt A + self-fix": {
+      "strict %": 57.3,
+      "any column order %": 60.3,
+      "invalid SQL %": 17.9,
+      "self-fix used %": 2.6,
+      "easy %": 75.7,
+      "medium %": 55.2,
+      "hard %": 39.2,
+      "extra %": 24.1
+    }
+  },
+  "test": {
+    "base, Prompt A": {
+      "strict %": 46.0,
+      "any column order %": 48.7,
+      "invalid SQL %": 28.3,
+      "self-fix used %": 0.0,
+      "easy %": 73.8,
+      "medium %": 41.4,
+      "hard %": 24.2,
+      "extra %": 19.3
+    },
+    "base, Prompt B": {
+      "strict %": 50.0,
+      "any column order %": 52.9,
+      "invalid SQL %": 24.8,
+      "self-fix used %": 0.0,
+      "easy %": 79.1,
+      "medium %": 45.7,
+      "hard %": 23.0,
+      "extra %": 27.6
+    },
+    "FINAL: LoRA, Prompt B + self-fix": {
+      "strict %": 60.3,
+      "any column order %": 63.2,
+      "invalid SQL %": 16.2,
+      "self-fix used %": 1.4,
+      "easy %": 82.4,
+      "medium %": 56.6,
+      "hard %": 45.4,
+      "extra %": 33.1
+    }
+  }
+}
