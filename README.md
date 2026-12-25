@@ -14,6 +14,21 @@ On 40 databases it had never seen, correct answers went from 50.0% with promptin
 
 The training code and all experiments are in [the notebook](notebooks/text_to_sql_lora.ipynb). It runs on a free Colab T4 GPU in about 3 hours. All scores are in [results.json](results/results.json).
 
+## Use
+
+```bash
+pip install git+https://github.com/bekzat-uraimov/text-to-sql-lora
+```
+
+```python
+from text_to_sql_lora import DEMO_DB, TextToSQL, connect
+
+answer = TextToSQL().ask(connect(DEMO_DB), "Which customers never placed an order?")
+print(answer.sql, answer.rows)
+```
+
+The database is opened read-only, so the model can never change it. The first run downloads the original model (about 1 GB), and no GPU is needed.
+
 ## Credits
 
 [Spider](https://yale-lily.github.io/spider) dataset (Yu et al., 2018, CC BY-SA 4.0). [Qwen2.5-Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct) (Apache 2.0).

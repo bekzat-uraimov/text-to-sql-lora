@@ -1,3 +1,4 @@
 from .database import DEMO_DB, connect
+from .model import Answer, TextToSQL
 
-__all__ = ["DEMO_DB", "connect"]
+__all__ = ["Answer", "DEMO_DB", "TextToSQL", "connect"]
