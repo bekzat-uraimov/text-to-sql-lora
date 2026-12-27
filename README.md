@@ -30,6 +30,13 @@ customer_id
 
 This uses a small demo shop. For your own SQLite file, add `--db my.db`. The database is opened read-only, so the model can never change it. The first run downloads the original model (about 1 GB), and no GPU is needed.
 
+For a web page where you type questions and compare both models:
+
+```bash
+pip install "text-to-sql-lora[web] @ git+https://github.com/bekzat-uraimov/text-to-sql-lora"
+ask-db --web
+```
+
 From Python:
 
 ```python

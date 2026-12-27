@@ -9,10 +9,20 @@ MAX_ROWS_SHOWN = 20
 
 def main():
     p = argparse.ArgumentParser(prog="ask-db", description="Ask a SQLite database a question in plain English.")
-    p.add_argument("question", help='for example "Which customers never placed an order?"')
+    p.add_argument("question", nargs="?", help='for example "Which customers never placed an order?"')
     p.add_argument("--db", default=str(DEMO_DB), help="path to a SQLite file (default: a small demo shop)")
+    p.add_argument("--web", action="store_true", help="open the web demo instead")
     args = p.parse_args()
 
+    if args.web:
+        try:
+            from .web import launch
+        except ImportError:
+            p.error('the web demo needs gradio: pip install "text-to-sql-lora[web] @ '
+                    'git+https://github.com/bekzat-uraimov/text-to-sql-lora"')
+        return launch(inbrowser=True)
+    if not args.question:
+        p.error("write a question, or use --web")
     if not Path(args.db).is_file():
         p.error(f"no such file: {args.db}")
     con = connect(args.db)
