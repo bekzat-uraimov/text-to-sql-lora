@@ -18,7 +18,19 @@ The training code and all experiments are in [the notebook](notebooks/text_to_sq
 
 ```bash
 pip install git+https://github.com/bekzat-uraimov/text-to-sql-lora
+ask-db "Which customers never placed an order?"
 ```
+
+```text
+SQL: SELECT customer_id FROM customers EXCEPT SELECT customer_id FROM orders
+
+customer_id
+4
+```
+
+This uses a small demo shop. For your own SQLite file, add `--db my.db`. The database is opened read-only, so the model can never change it. The first run downloads the original model (about 1 GB), and no GPU is needed.
+
+From Python:
 
 ```python
 from text_to_sql_lora import DEMO_DB, TextToSQL, connect
@@ -26,8 +38,6 @@ from text_to_sql_lora import DEMO_DB, TextToSQL, connect
 answer = TextToSQL().ask(connect(DEMO_DB), "Which customers never placed an order?")
 print(answer.sql, answer.rows)
 ```
-
-The database is opened read-only, so the model can never change it. The first run downloads the original model (about 1 GB), and no GPU is needed.
 
 ## Credits
 
