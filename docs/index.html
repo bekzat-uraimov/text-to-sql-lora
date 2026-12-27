@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask your database: before and after fine-tuning</title>
+<meta name="description" content="A 0.5B model that turns plain English into SQL. See the original model and the fine-tuned one answer the same questions.">
+<style>
+:root { color-scheme: light; --ink:#16202c; --soft:#566373; --line:#d5dce3; --bg:#eef2f5; --card:#fff; --go:#0a7350; --go-bg:#e2f3ec; --bad:#b0291f; --bad-bg:#fbe9e7; --grey:#8c99a7; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:44px 20px 64px; }
+h1 { font-size:clamp(30px,5vw,44px); line-height:1.12; letter-spacing:-.02em; margin:0 0 12px; text-wrap:balance; }
+h2 { font-size:25px; letter-spacing:-.01em; margin:56px 0 10px; }
+p { max-width:68ch; margin:0 0 14px; }
+.soft { color:var(--soft); }
+a { color:var(--go); }
+code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+#demo { background:var(--bg); padding:20px 0; }
+#ask { background:var(--ink); color:#fff; border-radius:10px; padding:18px 22px; min-height:88px; display:flex; flex-direction:column; justify-content:center; }
+#ask small { color:#b4c0cc; font-size:14px; }
+#q { font-size:22px; line-height:1.3; min-height:29px; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; min-width:0; min-height:412px; }
+.head { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:32px; }
+.head h3 { margin:0; font-size:18px; }
+.verdict { font-size:15px; font-weight:650; padding:3px 11px; border-radius:6px; }
+.right { color:var(--go); background:var(--go-bg); } .wrong { color:var(--bad); background:var(--bad-bg); }
+.sql { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13.5px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; margin:10px 0 12px; min-height:110px; }
+.sql b { color:#2452a6; font-weight:600; }
+table { border-collapse:collapse; font-size:15px; } th,td { text-align:left; padding:3px 22px 3px 0; border-bottom:1px solid var(--line); } th { color:var(--soft); font-weight:600; font-size:14px; overflow-wrap:anywhere; }
+.err { color:var(--bad); font-size:15px; }
+.picks { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 0; padding:0; list-style:none; }
+.picks button { font:inherit; font-size:15px; text-align:left; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 13px; cursor:pointer; }
+.picks button:hover { border-color:var(--ink); } .picks button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+button:focus-visible, a:focus-visible { outline:3px solid #5b8def; outline-offset:2px; }
+.bar { display:flex; height:46px; border-radius:8px; overflow:hidden; margin:18px 0 12px; }
+.bar i { display:block; }
+.key { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:0; padding:0; list-style:none; font-size:15px; line-height:1.4; }
+.key strong { display:block; font-size:25px; font-variant-numeric:tabular-nums; }
+.key span { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; }
+pre.cmd { background:var(--ink); color:#fff; padding:16px 18px; border-radius:10px; overflow-x:auto; font-size:14px; }
+footer { margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:15px; }
+@media (max-width:700px) { .pair { grid-template-columns:1fr; } .panel { min-height:0; } .sql { min-height:0; } .key { grid-template-columns:1fr 1fr; } #q { font-size:19px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask a database in plain English</h1>
+  <p>I fine-tuned a small open model (0.5B parameters) to write SQL. On databases it had never seen, correct answers went from 50.0% to 60.3%. Pick a question and compare it with the original model.</p>
+
+  <section id="demo" aria-label="Demo">
+    <div id="ask"><small id="db"></small><div id="q"></div></div>
+    <div class="pair">
+      <div class="panel" id="base"><div class="head"><h3>Original model</h3><span></span></div><div class="sql"></div><div class="out"></div></div>
+      <div class="panel" id="tuned"><div class="head"><h3>Fine-tuned</h3><span></span></div><div class="sql"></div><div class="out"></div></div>
+    </div>
+  </section>
+  <ul class="picks" id="picks"></ul>
+  <p class="soft" style="margin-top:14px;font-size:15px">These are recorded answers from the test set, replayed faster than the model writes. I picked eight questions to show wins and failures. The chart below counts all of them.</p>
+
+  <h2>All 2,147 test questions</h2>
+  <div class="bar" id="bar" role="img"></div>
+  <ul class="key" id="key"></ul>
+
+  <h2>What I learned</h2>
+  <p><strong>A wrong answer that looks right is worse than a crash.</strong> Try "Show all client names". The original model returns a clean table, but it counted clients and not orders. Nothing tells the user it is wrong.</p>
+  <p><strong>The model learned to connect tables.</strong> On questions that need one JOIN, it went from 31.2% to 50.0%.</p>
+  <p><strong>It still invents column names.</strong> About 8 of 10 remaining crashes are "no such column". My next step is to pick the right tables and columns first, then write the SQL.</p>
+
+  <h2>Ask your own question</h2>
+  <pre class="cmd">pip install "text-to-sql-lora[web] @ git+https://github.com/bekzat-uraimov/text-to-sql-lora"
+ask-db --web</pre>
+  <p>This runs the real model on your laptop, on a demo shop or on your own SQLite file.</p>
+
+  <footer class="soft"><a href="https://github.com/bekzat-uraimov/text-to-sql-lora">Code and full results</a>. Built by <a href="https://bekzat.dev">Bekzat Uraimov</a>. Questions and databases: <a href="https://yale-lily.github.io/spider">Spider</a> (Yu et al., 2018, CC BY-SA 4.0). Base model: Qwen2.5-Coder-0.5B-Instruct.</footer>
+</main>
+<script src="answers.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEYWORDS = /\b(SELECT|FROM|WHERE|JOIN|ON|AS|GROUP BY|ORDER BY|HAVING|LIMIT|DESC|ASC|NOT IN|IN|AND|OR|DISTINCT|INTERSECT|EXCEPT|COUNT|AVG)\b/gi;
+const sqlHtml = s => esc(s).replace(KEYWORDS, '<b>$1</b>');
+
+function resultHtml(a) {
+  if (a.error) return `<div class="err">Crashed: ${esc(a.error)}</div>`;
+  if (!a.total) return '<div class="err">Returned no rows</div>';
+  const row = (r, t) => '<tr>' + r.map(v => `<${t}>${esc(v)}</${t}>`).join('') + '</tr>';
+  return '<table>' + row(a.columns, 'th') + a.rows.map(r => row(r, 'td')).join('') + '</table>' +
+         (a.total > a.rows.length ? `<div class="soft">and ${a.total - a.rows.length} more</div>` : '');
+}
+
+// The whole animation is a function of time in ms, so it can be replayed or recorded
+const T = { typed: 1100, sql: 1500, result: 3100, verdict: 3700 };
+function draw(item, t) {
+  $('#db').textContent = `Database: ${item.db}`;
+  $('#q').textContent = item.question.slice(0, Math.ceil(item.question.length * Math.min(1, t / T.typed)));
+  for (const side of ['base', 'tuned']) {
+    const a = item[side], el = $('#' + side);
+    const part = Math.max(0, Math.min(1, (t - T.sql) / (T.result - T.sql - 200)));
+    el.querySelector('.sql').innerHTML = sqlHtml(a.sql.slice(0, Math.ceil(a.sql.length * part)));
+    el.querySelector('.out').innerHTML = t >= T.result ? resultHtml(a) : '';
+    const v = el.querySelector('.head span');
+    v.textContent = t >= T.verdict ? (a.correct ? '✓ Correct' : '✗ Wrong') : '';
+    v.className = t >= T.verdict ? 'verdict ' + (a.correct ? 'right' : 'wrong') : '';
+  }
+}
+
+let frame;
+function play(i) {
+  document.querySelectorAll('#picks button').forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+  cancelAnimationFrame(frame);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(ANSWERS[i], T.verdict);
+  const start = performance.now();
+  const tick = now => { draw(ANSWERS[i], now - start); if (now - start < T.verdict) frame = requestAnimationFrame(tick); };
+  frame = requestAnimationFrame(tick);
+}
+
+ANSWERS.forEach((a, i) => {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.textContent = a.question; b.onclick = () => play(i); li.append(b); $('#picks').append(li);
+});
+const parts = [['both', 'Both correct', '#8fa3b5'], ['onlyTuned', 'Only the fine-tuned model', '#0a7350'],
+               ['onlyBase', 'Only the original model', '#d9822b'], ['neither', 'Both wrong', '#d5dce3']];
+$('#bar').innerHTML = parts.map(([k, , c]) => `<i style="flex:${TOTALS[k]};background:${c}"></i>`).join('');
+$('#bar').setAttribute('aria-label', parts.map(([k, name]) => `${name}: ${TOTALS[k]}`).join(', '));
+$('#key').innerHTML = parts.map(([k, name, c]) => `<li><strong>${TOTALS[k]}</strong><span style="background:${c}"></span>${name}</li>`).join('');
+play(0);
+</script>
+</body>
+</html>
